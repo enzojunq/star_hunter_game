@@ -20,6 +20,7 @@ public class UIManager : MonoBehaviour
             if (endGameStats != null)
                 endGameStats.text =
                     "Tempo: " + GameController.ElapsedTime.ToString("F1") + "s" +
+                    "\nEstrelas: " + GameController.StarsCollected +
                     "\nScore: " + GameController.FinalScore;
         }
     }

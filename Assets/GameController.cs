@@ -1,54 +1,60 @@
 public static class GameController
 {
-    private static int collectableCount;
     public static int Score { get; private set; }
+    public static int StarsCollected { get; private set; }
     public static float ElapsedTime { get; private set; }
     public static int Lives { get; private set; }
     public static bool Won { get; private set; }
 
-    public static int TotalCollectables = 5;
     public static int MaxLives = 3;
+    public static int PointsPerStar = 100;
+    public static float PointsPerSecond = 5f;
+    public static int DamagePenalty = 50;
+
+    private static float timeAccumulator;
 
     public static bool GameOver
     {
-        get { return Lives <= 0 || collectableCount <= 0; }
+        get { return Lives <= 0; }
     }
 
     public static int FinalScore
     {
-        get
-        {
-            float t = UnityEngine.Mathf.Max(1f, ElapsedTime);
-            return (int)(Score * (60f / t));
-        }
+        get { return Score; }
     }
 
     public static void Init()
     {
-        collectableCount = TotalCollectables;
         Score = 0;
+        StarsCollected = 0;
         ElapsedTime = 0f;
         Lives = MaxLives;
         Won = false;
+        timeAccumulator = 0f;
     }
 
     public static void Tick(float dt)
     {
-        if (!GameOver) ElapsedTime += dt;
+        if (GameOver) return;
+        ElapsedTime += dt;
+        timeAccumulator += dt * PointsPerSecond;
+        if (timeAccumulator >= 1f)
+        {
+            int gained = (int)timeAccumulator;
+            Score += gained;
+            timeAccumulator -= gained;
+        }
     }
 
     public static void Collect()
     {
-        collectableCount--;
-        int speedBonus = System.Math.Max(0, 100 - (int)(ElapsedTime * 2f));
-        Score += 100 + speedBonus;
-        if (collectableCount <= 0) Won = true;
+        StarsCollected++;
+        Score += PointsPerStar;
     }
 
     public static void TakeDamage()
     {
         if (Lives > 0) Lives--;
-        int penalty = 100 + System.Math.Max(0, 100 - (int)(ElapsedTime * 2f));
-        Score -= penalty;
+        Score = System.Math.Max(0, Score - DamagePenalty);
     }
 }
